@@ -141,6 +141,20 @@ class CommandLineTest(unittest.TestCase):
         self.assertEqual(self.file.read_bytes(), SOURCE.read_bytes())
         self.assertEqual([p.name for p in self.file.parent.iterdir()], [self.file.name])
 
+    def test_check_accepts_a_file_or_a_directory(self):
+        for path in (self.file, self.file.parent):
+            with self.subTest(path.name):
+                self.assertEqual(self.run_cli("check", str(path)), (0, "1/1 fichiers lus et réécrits à l'identique\n"))
+
+    def test_check_without_any_file_is_an_error(self):
+        empty = self.file.parent / "vide"
+        empty.mkdir()
+        for path in (empty, self.file.parent / "absent"):
+            with self.subTest(path.name):
+                code, output = self.run_cli("check", str(path))
+                self.assertEqual(code, 1)
+                self.assertIn("aucun .asd trouvé", output)
+
 
 if __name__ == "__main__":
     unittest.main()

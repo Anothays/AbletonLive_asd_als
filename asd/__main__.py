@@ -97,7 +97,7 @@ def back_up(path: Path) -> None:
 
 
 def check(args: argparse.Namespace) -> None:
-    paths = sorted(args.directory.rglob("*.asd"))
+    paths = asd_files(args.path)
     failures = 0
     for path in paths:
         try:
@@ -108,6 +108,14 @@ def check(args: argparse.Namespace) -> None:
     print(f"{len(paths) - failures}/{len(paths)} fichiers lus et réécrits à l'identique")
     if failures:
         raise SystemExit(1)
+
+
+def asd_files(path: Path) -> list[Path]:
+    """Le fichier donné, ou tous les .asd du dossier. N'en trouver aucun est une erreur, jamais un succès."""
+    paths = [path] if path.is_file() else sorted(path.rglob("*.asd"))
+    if not paths:
+        raise FileNotFoundError(f"aucun .asd trouvé : {path}")
+    return paths
 
 
 def build(args: argparse.Namespace) -> None:
@@ -155,8 +163,8 @@ def build_parser() -> argparse.ArgumentParser:
     warp.add_argument("--no-warp", action="store_true")
     set_parser.set_defaults(run=edit)
 
-    check_parser = commands.add_parser("check", help="contrôler tous les .asd d'un dossier")
-    check_parser.add_argument("directory", type=Path)
+    check_parser = commands.add_parser("check", help="contrôler un .asd, ou tous ceux d'un dossier")
+    check_parser.add_argument("path", type=Path, help="fichier .asd ou dossier")
     check_parser.set_defaults(run=check)
 
     build_command = commands.add_parser(
