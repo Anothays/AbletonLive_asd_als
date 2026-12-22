@@ -115,5 +115,5 @@ Règles respectées par les 20 Sets fournis avec Live 11, et contrôlées avant 
 - `.asd` : 4600 fichiers relus puis réécrits à l'identique ; forme d'onde comparée à l'audio de deux WAV
   (écart maximal 0,0005) ; fichiers modifiés importés correctement dans Live 11.1.5.
 - `.als` : clips comparés champ par champ à ceux que Live crée pour les mêmes fichiers ; `OriginalCrc`
-  exact sur 546 références ; Set généré ouvert correctement dans Live 11.1.5.
-- Non vérifié : ouverture dans Live d'un dossier créé par `project`, et toute autre version de Live.
+  exact sur 546 références ; Set et projet générés ouverts correctement dans Live 11.1.5.
+- Non vérifié : toute autre version de Live.
