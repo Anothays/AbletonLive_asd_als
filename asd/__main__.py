@@ -1,4 +1,4 @@
-"""Ligne de commande : python3 -m asd {show,set,check,build} ..."""
+"""Ligne de commande : python3 -m asd {show,set,check,build,project} ..."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Sequence
 
-from . import AsdFile, AudioSource, ClipSettings, LiveSet, SampleAnalysis, build_clip
+from . import AsdFile, AudioSource, ClipSettings, LiveSet, SampleAnalysis, build_clip, create_project
 
 
 def describe(document: AsdFile) -> dict:
@@ -114,15 +114,25 @@ def build(args: argparse.Namespace) -> None:
     if args.output.suffix != ".als":
         raise ValueError("le fichier de sortie doit porter l'extension .als")
     live_set = LiveSet.load(args.base) if args.base else LiveSet.empty()
-    sources = [AudioSource.read(Path(name)) for name in args.audio if name.strip()]
+    sources = [AudioSource.read(path) for path in audio_paths(args)]
     directory = args.output.resolve().parent
     live_set.append_clips([build_clip(source, directory) for source in sources])
     live_set.save(args.output)
     print(f"écrit : {args.output} ({len(sources)} clips ajoutés)")
 
 
+def project(args: argparse.Namespace) -> None:
+    paths = audio_paths(args)
+    print(f"écrit : {create_project(args.name, paths, args.into)} ({len(paths)} clips)")
+
+
+def audio_paths(args: argparse.Namespace) -> list[Path]:
+    """Chemins audio demandés, sans les lignes vides d'une éventuelle @liste."""
+    return [Path(name) for name in args.audio if name.strip()]
+
+
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="asd", description="Lire et modifier les .asd, créer des Sets .als")
+    parser = argparse.ArgumentParser(prog="asd", description="Lire et modifier les .asd, créer des Sets et des projets")
     commands = parser.add_subparsers(required=True)
 
     show_parser = commands.add_parser("show", help="afficher le contenu d'un fichier")
@@ -156,6 +166,14 @@ def build_parser() -> argparse.ArgumentParser:
     build_command.add_argument("audio", nargs="+", help="fichiers audio, ou @liste.txt (un chemin par ligne)")
     build_command.add_argument("--base", type=Path, help="Set existant à compléter, laissé intact (défaut : Set vide)")
     build_command.set_defaults(run=build)
+
+    project_command = commands.add_parser(
+        "project", help="créer un dossier de projet complet, samples copiés", fromfile_prefix_chars="@"
+    )
+    project_command.add_argument("name", help="nom du Set")
+    project_command.add_argument("audio", nargs="*", help="fichiers audio, ou @liste.txt (un chemin par ligne)")
+    project_command.add_argument("--into", type=Path, default=Path("."), help="dossier parent (défaut : dossier courant)")
+    project_command.set_defaults(run=project)
     return parser
 
 

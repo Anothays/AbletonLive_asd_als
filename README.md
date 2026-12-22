@@ -2,8 +2,9 @@
 
 - **`.asd`** : lire et modifier l'analyse et les réglages par défaut d'un sample.
 - **`.als`** : créer un Set, ou compléter un Set existant, à partir d'une liste de fichiers audio.
+- **Projet** : créer le dossier complet d'un nouveau Set, avec une copie des samples.
 
-Python ≥ 3.10, sans dépendance. `build` utilise `afinfo` et nécessite donc macOS.
+Python ≥ 3.10, sans dépendance. `build` et `project` utilisent `afinfo` et nécessitent donc macOS.
 Projet non officiel, établi par observation de fichiers de **Live 11.1.5**.
 
 ## Utilisation
@@ -20,13 +21,18 @@ python3 -m asd build "nouveau.als" a.mp3 b.wav
 python3 -m asd build "nouveau.als" @liste.txt              # un chemin par ligne
 python3 -m asd build "complété.als" --base "existant.als" a.mp3 b.wav
 
-python3 -m unittest tests.test_asd tests.test_live_set
+# projet complet : « Mon Set Project », prêt à ouvrir
+python3 -m asd project "Mon Set" a.mp3 b.wav --into "dossier parent"
+
+python3 -m unittest
 ```
 
 - `set` modifie le fichier sur place et conserve l'original dans `*.asd.bak` (`-o` pour écrire ailleurs).
 - `build` ne remplace jamais un fichier. Les clips vont sur la première piste audio, à la suite des
   clips présents ; des scènes sont ajoutées au besoin. Si un `.asd` accompagne l'audio, ses réglages
   sont repris, comme le fait Live à l'import.
+- `project` suit les mêmes règles, copie l'audio et les `.asd` dans le projet, et ne laisse rien
+  derrière lui en cas d'échec.
 
 ## À savoir
 
@@ -95,10 +101,19 @@ Règles respectées par les 20 Sets fournis avec Live 11, et contrôlées avant 
 
 `OriginalCrc` est le CRC-16 (polynôme `0x8005`, valeur initiale 0) des 16 384 premiers octets du fichier.
 
+## Dossier de projet
+
+| Élément | Rôle |
+| --- | --- |
+| `Ableton Project Info/` | dossier vide ; sa présence fait du dossier parent un projet |
+| `Samples/Imported/` | copies de l'audio, référencées par un chemin relatif au projet (`RelativePathType` 3) |
+| `Backup/` | créé par Live quand un Set existant est réenregistré ; non généré |
+| `Icon` | icône du Finder, facultative ; non générée |
+
 ## Validation
 
 - `.asd` : 4600 fichiers relus puis réécrits à l'identique ; forme d'onde comparée à l'audio de deux WAV
   (écart maximal 0,0005) ; fichiers modifiés importés correctement dans Live 11.1.5.
 - `.als` : clips comparés champ par champ à ceux que Live crée pour les mêmes fichiers ; `OriginalCrc`
-  exact sur 546 références.
-- Non vérifié : ouverture dans Live d'un Set généré, et toute autre version de Live.
+  exact sur 546 références ; Set généré ouvert correctement dans Live 11.1.5.
+- Non vérifié : ouverture dans Live d'un dossier créé par `project`, et toute autre version de Live.

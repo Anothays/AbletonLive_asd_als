@@ -22,6 +22,7 @@ XML_HEADER = b'<?xml version="1.0" encoding="UTF-8"?>\n'
 VERSION_KEYS = ("MajorVersion", "MinorVersion", "SchemaChangeCount")
 FINGERPRINT_SIZE = 16384
 RELATIVE_TO_SET, RELATIVE_TO_PROJECT = 1, 3
+PROJECT_MARKER = "Ableton Project Info"  # dossier vide : sa présence suffit à définir un projet
 
 RENAMED_SETTINGS = {
     "LoopStart": "Loop/LoopStart",
@@ -111,7 +112,7 @@ def build_clip(source: AudioSource, set_directory: Path) -> ET.Element:
 
 def _write_sample_reference(reference: ET.Element, source: AudioSource, set_directory: Path) -> None:
     stat = source.path.stat()
-    in_project = (set_directory / "Ableton Project Info").is_dir() and source.path.is_relative_to(set_directory)
+    in_project = (set_directory / PROJECT_MARKER).is_dir() and source.path.is_relative_to(set_directory)
     values = {
         "FileRef/RelativePathType": RELATIVE_TO_PROJECT if in_project else RELATIVE_TO_SET,
         "FileRef/RelativePath": os.path.relpath(source.path, set_directory),

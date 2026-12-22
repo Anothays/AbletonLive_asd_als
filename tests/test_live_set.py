@@ -3,7 +3,6 @@
 import gzip
 import tempfile
 import unittest
-import wave
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -11,17 +10,9 @@ from asd import AsdFile, AudioSource, ClipSettings, LiveSet, LiveSetError, build
 from asd.__main__ import main
 from asd.live_set import fingerprint
 
+from .support import SLOTS, clip_names, read_set, write_silence
+
 ANALYSIS = Path(__file__).with_name("fixtures") / "sample.asd"
-SLOTS = "LiveSet/Tracks/AudioTrack/DeviceChain/MainSequencer/ClipSlotList/ClipSlot"
-
-
-def read_set(path: Path) -> ET.Element:
-    return ET.fromstring(gzip.decompress(path.read_bytes()))
-
-
-def clip_names(root: ET.Element) -> dict[int, str]:
-    clips = ((index, slot.find("ClipSlot/Value/AudioClip")) for index, slot in enumerate(root.findall(SLOTS)))
-    return {index: clip.find("Name").get("Value") for index, clip in clips if clip is not None}
 
 
 class LiveSetTest(unittest.TestCase):
@@ -31,13 +22,7 @@ class LiveSetTest(unittest.TestCase):
         self.directory = Path(directory.name).resolve()
 
     def audio(self, name: str, seconds: float = 2) -> Path:
-        path = self.directory / f"{name}.wav"
-        with wave.open(str(path), "wb") as stream:
-            stream.setnchannels(2)
-            stream.setsampwidth(2)
-            stream.setframerate(48000)
-            stream.writeframes(bytes(4 * round(seconds * 48000)))
-        return path
+        return write_silence(self.directory / f"{name}.wav", seconds)
 
     def build(self, name: str, audio: list[Path], *options: str) -> Path:
         output = self.directory / name
