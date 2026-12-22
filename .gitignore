@@ -1,0 +1,16 @@
+__pycache__/
+.DS_Store
+*.bak
+
+# Dépôt public : ni musique, ni Sets, ni analyses de morceaux
+demo/
+*.mp3
+*.wav
+*.aif
+*.aiff
+*.flac
+*.m4a
+*.ogg
+*.als
+*.asd
+!tests/fixtures/*.asd
